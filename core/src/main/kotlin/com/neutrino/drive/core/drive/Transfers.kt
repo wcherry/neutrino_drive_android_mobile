@@ -146,10 +146,12 @@ class Uploader(
         try {
             // NEB1 (neutrino#318), a chunk at a time from the source into the temp file. The
             // length goes into the authenticated header, so a source that changes size while it is
-            // read fails here rather than producing a body that lies about itself.
+            // read fails here rather than producing a body that lies about itself. Video and audio
+            // are written seekable (alg 0x02, neutrino#352) so a player can jump to any chunk.
             val length = source.length ?: source.open().use { countBytes(it) }
+            val alg = FileCrypto.neb1AlgFor(source.mimeType)
             cipherFile.outputStream().buffered().use { out ->
-                source.open().use { input -> SecretStream.encryptNeb1(input, out, dek, length) }
+                source.open().use { input -> SecretStream.encryptNeb1(input, out, dek, length, alg = alg) }
             }
             val encryptedMetadata = FileCrypto.encryptMetadata(source.name, source.mimeType, dek)
             val (sealed, keyVersion) = if (resumed != null && resumedDek != null) {

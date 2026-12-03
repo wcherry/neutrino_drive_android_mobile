@@ -114,11 +114,24 @@ class EndToEndTest {
             val result = c.uploader.upload(UploadSource("v.mov", "video/quicktime", length) { content.inputStream() }, null)
             val blob = fake.files[result.id]!!.blob
             assertArrayEquals("NEB1".toByteArray(), blob.copyOf(4))
-            assertEquals(44L + content.size + 17 * 4, blob.size.toLong())
+            // A video is written seekable (alg 0x02, neutrino#352): 16 tag bytes per chunk, not 17.
+            assertEquals(2, blob[5].toInt())
+            assertEquals(44L + content.size + 16 * 4, blob.size.toLong())
             val out = File(tmp, "v-$length.mov")
             c.downloader.download(result.id, out)
             assertArrayEquals(content, out.readBytes())
         }
+    }
+
+    @Test
+    fun aDocumentUploadStaysSequentialNeb1() = runBlocking {
+        val c = signedIn()
+        c.manager.provision()
+        val content = ByteArray(5000) { (it * 3).toByte() }
+        val result = c.uploader.upload(UploadSource("a.pdf", "application/pdf", content.size.toLong()) { content.inputStream() }, null)
+        val blob = fake.files[result.id]!!.blob
+        assertEquals(1, blob[5].toInt())
+        assertEquals(44L + content.size + 17, blob.size.toLong())
     }
 
     @Test
