@@ -105,6 +105,25 @@ class EndToEndTest {
         assertEquals(FileCrypto.Metadata("Plan — v2.pdf", "application/pdf"), FileCrypto.decryptMetadata(stored.encryptedMetadata, dek))
     }
 
+    /**
+     * After an upload into a folder, the DEK reaches everyone the folder's `key-recipients` names —
+     * here a personal access token's agent (neutrino#361) — as the same key the owner holds.
+     */
+    @Test
+    fun anUploadIntoAFolderIsSealedToItsKeyRecipients() = runBlocking {
+        val c = signedIn()
+        c.manager.provision()
+        val agent = Sodium.boxKeyPair()
+        fake.folders["reports"] = "Reports" to null
+        fake.keyRecipients["reports"] = listOf(Triple("pat:t1", "agent", B64.encode(agent.publicKey)))
+
+        val result = c.uploader.upload(UploadSource("r.txt", "text/plain") { "report".byteInputStream() }, "reports")
+
+        val mine = FileCrypto.openSealedDek(fake.keyRefs[result.id]!![fake.userId]!!.first, c.manager.keyring()!!.active!!.secretKey)!!
+        val theirs = FileCrypto.openSealedDek(fake.keyRefs[result.id]!!["pat:t1"]!!.first, agent.secretKey)!!
+        assertArrayEquals(mine, theirs)
+    }
+
     @Test
     fun uploadsAreNeb1WithOrWithoutAKnownLength() = runBlocking {
         val c = signedIn()
