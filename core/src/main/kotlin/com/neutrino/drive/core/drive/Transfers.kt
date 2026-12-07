@@ -182,6 +182,17 @@ class Uploader(
             pending.put(pending.get(uploadId)!!.copy(fileId = result.id))
             if (result.importSource == null) api.setFileKey(result.id, sealed, keyVersion)
             pending.remove(uploadId)
+            // Seal the DEK to everyone else the folder says must open it: a folder link
+            // (neutrino#321), a personal access token's agent (#361), the owner of a shared folder.
+            // Reopened from the sealed copy, since the plaintext DEK was wiped above. Best effort:
+            // a copy that misses reaches its recipient through the owner's catch-up on the web.
+            keyring.openDek(sealed, keyVersion)?.first?.let { opened ->
+                try {
+                    api.sealToFolderRecipients(result.id, opened, folderId)
+                } finally {
+                    opened.fill(0)
+                }
+            }
             result
         } finally {
             cipherFile.delete()
