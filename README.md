@@ -11,6 +11,8 @@ clients, and open on all of them.
 
 ## Build
 
+To install the app on an emulator or phone, see [`INSTALL.md`](INSTALL.md).
+
 Needs JDK 17 and the Android SDK (API 36).
 
 ```bash
