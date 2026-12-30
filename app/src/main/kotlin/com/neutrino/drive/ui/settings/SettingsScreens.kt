@@ -142,7 +142,7 @@ fun SettingsScreen(navigate: (Route) -> Unit) {
 
     Page("Settings", null) {
         SectionHeader("Account")
-        SettingRow(Icons.Filled.VerifiedUser, graph.auth.email ?: "Signed in", graph.settings.serverUrl.removePrefix("https://"))
+        SettingRow(Icons.Filled.VerifiedUser, graph.auth.email ?: "Signed in", graph.account.settings.connection.label)
         SettingRow(Icons.Filled.Devices, "Device name", graph.settings.deviceName, onClick = { editDeviceName = true })
 
         SectionHeader("Encryption key")
