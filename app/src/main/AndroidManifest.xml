@@ -45,7 +45,9 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
             <!-- https://www.getneutrino.app/open/<kind>/<fileId> — the link vocabulary every
-                 Neutrino app shares. Verified only once deploy/assetlinks.json is served. -->
+                 Neutrino app shares. Only the kinds without an Android app of their own: were two
+                 apps to claim one path, Android would open whichever was installed last. The server
+                 names the apps in static/assetlinks.json (wcherry/neutrino). -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -53,7 +55,10 @@
                 <data android:scheme="https" />
                 <data android:host="www.getneutrino.app" />
                 <data android:host="getneutrino.app" />
-                <data android:pathPrefix="/open/" />
+                <data android:pathPrefix="/open/file/" />
+                <data android:pathPrefix="/open/slide/" />
+                <data android:pathPrefix="/open/diagram/" />
+                <data android:pathPrefix="/open/drawing/" />
             </intent-filter>
         </activity>
 
