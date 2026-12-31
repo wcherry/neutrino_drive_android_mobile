@@ -57,9 +57,11 @@ repair (an iOS one-off); companion-app handoff.
   offline copy byte-identical, search, photo backup (one folder, one upload, capture date kept —
   after fixing a concurrent-run duplicate bug), secrets on disk are ciphertext.
 
+**Release build:** the minified app, on the emulator against a local server, registered, made its key, then uploaded a file and opened it again.
+
 **Not verified:** a physical device; the hosted server; pairing/key-code scanning with a real
 camera; the web viewer; sharing UI, version history UI, move/rename UI by hand (their core paths
-are tested); app lock on a device with biometrics; release (R8) build at run time.
+are tested); app lock on a device with biometrics.
 
 ## 4. Next session checklist
 
@@ -70,7 +72,7 @@ are tested); app lock on a device with biometrics; release (R8) build at run tim
    the web.
 3. Key code: show the web's phone key code, scan, enter PIN.
 4. Photo backup on a real camera roll with Wi-Fi only; take a photo and watch it arrive.
-5. `./gradlew :app:assembleRelease` with a signing config; run it (R8 + serialization).
+5. Make the release key and put a build on a test track: `neutrino_shared_android/agent_docs/releasing-android.md`.
 6. Add the release certificate's SHA-256 to `static/assetlinks.json` in `wcherry/neutrino`, so that
    links open here without asking.
 
