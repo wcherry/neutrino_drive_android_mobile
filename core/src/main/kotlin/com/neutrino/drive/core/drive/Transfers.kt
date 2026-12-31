@@ -5,7 +5,9 @@ import com.neutrino.shared.core.api.ApiException
 import com.neutrino.shared.core.api.DriveDate
 import com.neutrino.shared.core.api.FileDto
 import com.neutrino.shared.core.api.apiJson
+import com.neutrino.shared.core.crypto.B64
 import com.neutrino.shared.core.crypto.FileCrypto
+import com.neutrino.shared.core.crypto.SealedThumbnail
 import com.neutrino.shared.core.crypto.SecretStream
 import com.neutrino.shared.core.keys.DeviceKeyCheck
 import com.neutrino.shared.core.keys.KeyException
@@ -110,7 +112,7 @@ class FilePendingKeyStore(private val file: File) : PendingKeyStore {
  *    that ignored the extra fields) — an upsert, harmless otherwise
  *
  * The cover thumbnail is made by the caller from the plaintext, because the server cannot make one
- * from ciphertext — it is sent unencrypted, as the web sends it.
+ * from ciphertext, and is sealed with the file's key here (neutrino#383).
  */
 class Uploader(
     private val api: NeutrinoApi,
@@ -159,6 +161,7 @@ class Uploader(
             } else {
                 FileCrypto.sealDek(dek, active.publicKey) to publishedVersion
             }
+            val thumbnail = thumbnailBase64?.let(B64::decode)?.let { B64.encode(SealedThumbnail.seal(it, dek)) }
             dek.fill(0)
 
             pending.put(
@@ -168,7 +171,7 @@ class Uploader(
             val body = multipartBody(
                 encryptedMetadata = encryptedMetadata,
                 folderId = folderId,
-                thumbnailBase64 = thumbnailBase64,
+                thumbnailBase64 = thumbnail,
                 sealedFileKey = sealed,
                 keyVersion = keyVersion,
                 importMetadata = importMetadata,
