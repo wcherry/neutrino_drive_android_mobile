@@ -165,7 +165,8 @@ fun FilesScreen(
             if (folder != null && hasKey) {
                 ExtendedFloatingActionButton(
                     onClick = { picker.launch(arrayOf("*/*")) },
-                    icon = { Icon(Icons.Filled.Add, null) }, text = { Text("Upload") },
+                    // The icon carries the name: this kind of button hides its text from TalkBack.
+                    icon = { Icon(Icons.Filled.Add, "Upload") }, text = { Text("Upload") },
                 )
             }
         },
