@@ -68,12 +68,13 @@ import com.neutrino.drive.ui.SectionHeader
 import com.neutrino.drive.ui.formatBytes
 import com.neutrino.drive.ui.relative
 import com.neutrino.drive.ui.theme.Brand
+import com.neutrino.shared.android.ui.linesUnlessLarge
 import com.neutrino.shared.core.api.DriveDate
+import java.io.File
+import java.util.zip.ZipFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
-import java.util.zip.ZipFile
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -304,7 +305,7 @@ fun ZipScreen(file: File, name: String, onBack: () -> Unit) {
                     items(list) { (entry, size) ->
                         val isDir = entry.endsWith("/")
                         ListItem(
-                            headlineContent = { Text(entry.trimEnd('/').substringAfterLast('/'), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            headlineContent = { Text(entry.trimEnd('/').substringAfterLast('/'), maxLines = linesUnlessLarge(), overflow = TextOverflow.Ellipsis) },
                             supportingContent = { Text(if (isDir) entry else "${entry.substringBeforeLast('/', "").ifEmpty { "/" }} · ${formatBytes(context, size.coerceAtLeast(0))}") },
                             leadingContent = { Icon(if (isDir) Icons.Filled.Folder else Icons.AutoMirrored.Filled.InsertDriveFile, null) },
                             modifier = Modifier.clickable(enabled = !isDir) {
