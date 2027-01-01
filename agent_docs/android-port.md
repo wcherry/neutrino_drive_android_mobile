@@ -71,7 +71,8 @@ are tested); app lock on a device with biometrics; release (R8) build at run tim
 3. Key code: show the web's phone key code, scan, enter PIN.
 4. Photo backup on a real camera roll with Wi-Fi only; take a photo and watch it arrive.
 5. `./gradlew :app:assembleRelease` with a signing config; run it (R8 + serialization).
-6. Publish `deploy/assetlinks.json` with the release certificate's SHA-256 so app links verify.
+6. Add the release certificate's SHA-256 to `static/assetlinks.json` in `wcherry/neutrino`, so that
+   links open here without asking.
 
 ## 5. Found while porting (not fixed here)
 
