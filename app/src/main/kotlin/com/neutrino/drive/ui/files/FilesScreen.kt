@@ -23,8 +23,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CreateNewFolder
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.People
@@ -32,10 +36,6 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -93,6 +93,7 @@ import com.neutrino.drive.ui.iconFor
 import com.neutrino.drive.ui.openUrl
 import com.neutrino.drive.ui.relative
 import com.neutrino.drive.ui.settings.BugReport
+import com.neutrino.shared.android.ui.linesUnlessLarge
 
 /** The sections offered at the top of the Files tab — `DriveSection.visibleCases`, minus Recents (its own tab). */
 private val sections = listOf(Place.root, Place.Starred, Place.Shared, Place.Trash)
@@ -164,7 +165,8 @@ fun FilesScreen(
             if (folder != null && hasKey) {
                 ExtendedFloatingActionButton(
                     onClick = { picker.launch(arrayOf("*/*")) },
-                    icon = { Icon(Icons.Filled.Add, null) }, text = { Text("Upload") },
+                    // The icon carries the name: this kind of button hides its text from TalkBack.
+                    icon = { Icon(Icons.Filled.Add, "Upload") }, text = { Text("Upload") },
                 )
             }
         },
@@ -189,7 +191,7 @@ fun FilesScreen(
                     Text(
                         if (count > 1) "Uploading ${p.getInt(UploadWorker.KEY_INDEX, 0) + 1} of $count — ${p.getString(UploadWorker.KEY_NAME).orEmpty()}"
                         else "Uploading ${p.getString(UploadWorker.KEY_NAME).orEmpty()}",
-                        style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.bodySmall, maxLines = linesUnlessLarge(), overflow = TextOverflow.Ellipsis,
                     )
                     LinearProgressIndicator(progress = { p.getFloat(UploadWorker.KEY_FRACTION, 0f) }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
                 }
@@ -259,12 +261,12 @@ fun FileRow(item: DriveItem, onClick: () -> Unit, onLongClick: () -> Unit = {}, 
         Thumb(item)
         Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(item.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Text(item.name, style = MaterialTheme.typography.bodyLarge, maxLines = linesUnlessLarge(), overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 if (item.isStarred) Icon(Icons.Filled.Star, "Starred", Modifier.padding(start = 4.dp).size(14.dp), tint = Color(0xFFF5B400))
                 if (item.isShared) Icon(Icons.Filled.People, "Shared", Modifier.padding(start = 4.dp).size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             val subtitle = listOfNotNull(item.size?.let { formatBytes(context, it) }, relative(item.modifiedAt).ifEmpty { null }).joinToString(" · ")
-            if (subtitle.isNotEmpty()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            if (subtitle.isNotEmpty()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = linesUnlessLarge())
         }
         trailing()
     }
@@ -317,7 +319,7 @@ fun FetchOverlay(vm: DriveViewModel) {
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.3f)), contentAlignment = Alignment.Center) {
             Surface(shape = RoundedCornerShape(16.dp), tonalElevation = 6.dp) {
                 Column(Modifier.padding(24.dp).size(width = 220.dp, height = 80.dp), verticalArrangement = Arrangement.Center) {
-                    Text("Decrypting ${f.name}", maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
+                    Text("Decrypting ${f.name}", maxLines = linesUnlessLarge(), overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
                     if (f.fraction != null) LinearProgressIndicator(progress = { f.fraction }, Modifier.fillMaxWidth().padding(top = 12.dp))
                     else LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 12.dp))
                 }

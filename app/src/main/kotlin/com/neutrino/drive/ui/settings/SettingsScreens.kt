@@ -55,6 +55,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import com.neutrino.drive.BuildConfig
@@ -174,7 +176,7 @@ fun SettingsScreen(navigate: (Route) -> Unit) {
             Icons.Filled.Lock, "App lock",
             if (AppLock.isAvailable(context)) "Require your fingerprint, face or PIN to open Drive" else "Set a screen lock on this phone to use this",
             trailing = {
-                Switch(appLock, enabled = AppLock.isAvailable(context), onCheckedChange = { on ->
+                Switch(appLock, modifier = Modifier.semantics { contentDescription = "App lock" }, enabled = AppLock.isAvailable(context), onCheckedChange = { on ->
                     scope.launch {
                         // Turning it on proves the user can get back in before locking them out.
                         if (!on || AppLock.authenticate(activity, "Turn on app lock")) {
@@ -322,7 +324,7 @@ fun PhotoBackupScreen(onBack: () -> Unit) {
 
     Page("Photo backup", onBack) {
         SettingRow(Icons.Filled.Photo, "Back up my photos", "New photos are encrypted on this phone and uploaded to “$folder”.", trailing = {
-            Switch(enabled, onCheckedChange = { on ->
+            Switch(enabled, modifier = Modifier.semantics { contentDescription = "Back up my photos" }, onCheckedChange = { on ->
                 if (on) permission.launch(PhotoBackupWorker.requiredPermissions(videos))
                 else {
                     settings.photoBackupEnabled = false
@@ -334,13 +336,13 @@ fun PhotoBackupScreen(onBack: () -> Unit) {
         if (denied) Text("Drive needs access to your photos to back them up.", Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.error)
         SettingRow(Icons.Filled.Storage, "Folder", folder) { editFolder = true }
         SettingRow(Icons.Filled.Photo, "Include videos", trailing = {
-            Switch(videos, onCheckedChange = { videos = it; settings.photoBackupVideos = it; apply() })
+            Switch(videos, modifier = Modifier.semantics { contentDescription = "Include videos" }, onCheckedChange = { videos = it; settings.photoBackupVideos = it; apply() })
         })
         SettingRow(Icons.Filled.Devices, "Wi-Fi only", "Wait for an unmetered network", trailing = {
-            Switch(wifi, onCheckedChange = { wifi = it; settings.photoBackupWifiOnly = it; apply() })
+            Switch(wifi, modifier = Modifier.semantics { contentDescription = "Wi-Fi only" }, onCheckedChange = { wifi = it; settings.photoBackupWifiOnly = it; apply() })
         })
         SettingRow(Icons.Filled.Devices, "Only while charging", trailing = {
-            Switch(charging, onCheckedChange = { charging = it; settings.photoBackupChargingOnly = it; apply() })
+            Switch(charging, modifier = Modifier.semantics { contentDescription = "Only while charging" }, onCheckedChange = { charging = it; settings.photoBackupChargingOnly = it; apply() })
         })
         SectionHeader("Also back up photos from the last")
         SingleChoiceSegmentedButtonRow(Modifier.padding(horizontal = 16.dp).fillMaxWidth()) {

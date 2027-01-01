@@ -60,6 +60,7 @@ import com.neutrino.drive.ui.FileOpener
 import com.neutrino.drive.ui.Route
 import com.neutrino.drive.ui.TextInputDialog
 import com.neutrino.drive.ui.theme.Brand
+import com.neutrino.shared.android.ui.linesUnlessLarge
 
 /**
  * An item's actions — the iOS context menu and swipe actions in one sheet. Which actions appear
@@ -185,7 +186,7 @@ fun MoveDialog(item: DriveItem, onDismiss: () -> Unit, onMove: (Place.Folder) ->
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (path.size > 1) IconButton(onClick = { path = path.dropLast(1) }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Up") }
-                Text("Move to ${here.title}", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("Move to ${here.title}", maxLines = linesUnlessLarge(), overflow = TextOverflow.Ellipsis)
             }
         },
         text = {
@@ -196,7 +197,7 @@ fun MoveDialog(item: DriveItem, onDismiss: () -> Unit, onMove: (Place.Folder) ->
                 else -> LazyColumn(Modifier.heightIn(max = 360.dp).fillMaxWidth()) {
                     items(folders!!, key = { it.id }) { f ->
                         ListItem(
-                            headlineContent = { Text(f.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            headlineContent = { Text(f.name, maxLines = linesUnlessLarge(), overflow = TextOverflow.Ellipsis) },
                             leadingContent = { Icon(Icons.Filled.Folder, null, tint = Brand.folder) },
                             modifier = Modifier.clickable { path = path + Place.Folder(f.id, f.name) },
                         )
