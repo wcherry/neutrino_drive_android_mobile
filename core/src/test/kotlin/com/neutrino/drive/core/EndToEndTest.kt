@@ -13,6 +13,7 @@ import com.neutrino.drive.core.drive.Uploader
 import com.neutrino.shared.core.FakeServer
 import com.neutrino.shared.core.crypto.B64
 import com.neutrino.shared.core.crypto.FileCrypto
+import com.neutrino.shared.core.crypto.SealedThumbnail
 import com.neutrino.shared.core.crypto.SecretStream
 import com.neutrino.shared.core.crypto.Sodium
 import com.neutrino.shared.core.keys.DeviceKeyCheck
@@ -103,6 +104,8 @@ class EndToEndTest {
         // And the metadata is what the web would read.
         val dek = FileCrypto.openSealedDek(fake.keyRefs[result.id]!![fake.userId]!!.first, c.manager.keyring()!!.active!!.secretKey)!!
         assertEquals(FileCrypto.Metadata("Plan — v2.pdf", "application/pdf"), FileCrypto.decryptMetadata(stored.encryptedMetadata, dek))
+        // The cover is sealed with the same key (neutrino#383).
+        assertArrayEquals(ByteArray(3), SealedThumbnail.open(B64.decode(stored.thumbnail!!)!!, dek))
     }
 
     /**
